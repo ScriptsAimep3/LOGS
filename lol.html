@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Registros</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1f2430;
+    --accent: #00e5a0;
+    --accent2: #0077ff;
+    --accent3: #ff6b35;
+    --accent4: #c44dff;
+    --text: #e8eaf0;
+    --text-muted: #5a6070;
+    --cat11: #00e5a0;
+    --cat12: #0077ff;
+    --cat21: #ff6b35;
+    --cat22: #c44dff;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+font-family: ‘DM Mono’, monospace;
+background: var(–bg);
+color: var(–text);
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* ── LOGIN ── */
+#login-screen {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+position: relative;
+}
+
+.login-bg {
+position: fixed; inset: 0;
+background:
+radial-gradient(ellipse 80% 60% at 20% 80%, rgba(0,229,160,.07) 0%, transparent 60%),
+radial-gradient(ellipse 60% 50% at 80% 20%, rgba(0,119,255,.07) 0%, transparent 60%);
+pointer-events: none;
+}
+
+.login-grid {
+position: fixed; inset: 0;
+background-image:
+linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+background-size: 48px 48px;
+pointer-events: none;
+}
+
+.login-card {
+position: relative;
+width: 420px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 48px 40px;
+animation: slideUp .5s cubic-bezier(.16,1,.3,1) both;
+}
+
+@keyframes slideUp {
+from { opacity:0; transform:translateY(24px); }
+to   { opacity:1; transform:translateY(0); }
+}
+
+.login-logo {
+font-family: ‘Syne’, sans-serif;
+font-weight: 800;
+font-size: 11px;
+letter-spacing: .2em;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 32px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.login-logo::before {
+content: ‘’;
+display: block;
+width: 8px; height: 8px;
+background: var(–accent);
+border-radius: 50%;
+box-shadow: 0 0 12px var(–accent);
+}
+
+.login-title {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 28px;
+line-height: 1.1;
+margin-bottom: 8px;
+}
+
+.login-sub {
+font-size: 12px;
+color: var(–text-muted);
+margin-bottom: 36px;
+letter-spacing: .02em;
+}
+
+.field {
+margin-bottom: 16px;
+}
+
+.field label {
+display: block;
+font-size: 10px;
+letter-spacing: .15em;
+text-transform: uppercase;
+color: var(–text-muted);
+margin-bottom: 8px;
+}
+
+.field input {
+width: 100%;
+background: var(–bg);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 12px 14px;
+font-family: ‘DM Mono’, monospace;
+font-size: 14px;
+color: var(–text);
+outline: none;
+transition: border-color .2s;
+}
+
+.field input:focus { border-color: var(–accent); }
+
+.login-btn {
+width: 100%;
+margin-top: 24px;
+padding: 14px;
+background: var(–accent);
+color: #0a0c10;
+border: none;
+border-radius: 2px;
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 13px;
+letter-spacing: .08em;
+text-transform: uppercase;
+cursor: pointer;
+transition: opacity .2s, transform .1s;
+}
+
+.login-btn:hover { opacity: .9; }
+.login-btn:active { transform: scale(.99); }
+
+.login-error {
+margin-top: 16px;
+padding: 10px 14px;
+background: rgba(255,107,53,.12);
+border: 1px solid rgba(255,107,53,.3);
+border-radius: 2px;
+font-size: 12px;
+color: var(–accent3);
+display: none;
+}
+
+/* ── APP ── */
+#app-screen { display: none; min-height: 100vh; flex-direction: column; }
+
+/* Topbar */
+.topbar {
+height: 56px;
+background: var(–surface);
+border-bottom: 1px solid var(–border);
+display: flex;
+align-items: center;
+padding: 0 24px;
+gap: 16px;
+position: sticky; top: 0; z-index: 100;
+}
+
+.topbar-logo {
+font-family: ‘Syne’, sans-serif;
+font-weight: 800;
+font-size: 13px;
+letter-spacing: .15em;
+text-transform: uppercase;
+color: var(–accent);
+}
+
+.topbar-title {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 16px;
+flex: 1;
+text-align: center;
+letter-spacing: .08em;
+}
+
+.topbar-user {
+font-size: 11px;
+color: var(–text-muted);
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+.badge-admin {
+padding: 2px 8px;
+background: rgba(0,229,160,.15);
+border: 1px solid rgba(0,229,160,.3);
+border-radius: 2px;
+font-size: 10px;
+color: var(–accent);
+letter-spacing: .1em;
+text-transform: uppercase;
+}
+
+.logout-btn {
+padding: 6px 12px;
+background: transparent;
+border: 1px solid var(–border);
+border-radius: 2px;
+color: var(–text-muted);
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+cursor: pointer;
+transition: all .2s;
+}
+.logout-btn:hover { border-color: var(–accent3); color: var(–accent3); }
+
+/* Action bar */
+.actionbar {
+padding: 16px 24px;
+display: flex;
+align-items: center;
+gap: 10px;
+border-bottom: 1px solid var(–border);
+background: var(–bg);
+flex-wrap: wrap;
+}
+
+.btn {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 8px 16px;
+border-radius: 2px;
+font-family: ‘DM Mono’, monospace;
+font-size: 12px;
+cursor: pointer;
+transition: all .15s;
+border: 1px solid var(–border);
+background: var(–surface);
+color: var(–text);
+white-space: nowrap;
+}
+.btn:hover { border-color: var(–accent2); color: var(–accent2); }
+
+.btn-add {
+background: var(–accent);
+color: #0a0c10;
+border-color: var(–accent);
+font-weight: 500;
+margin-left: auto;
+}
+.btn-add:hover { opacity: .85; color: #0a0c10; border-color: var(–accent); }
+
+.search-wrap {
+position: relative;
+flex: 1;
+min-width: 180px;
+max-width: 320px;
+}
+.search-wrap input {
+width: 100%;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 8px 14px 8px 34px;
+font-family: ‘DM Mono’, monospace;
+font-size: 12px;
+color: var(–text);
+outline: none;
+transition: border-color .2s;
+}
+.search-wrap input:focus { border-color: var(–accent2); }
+.search-wrap .icon {
+position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+color: var(–text-muted); font-size: 14px; pointer-events: none;
+}
+
+/* Filter bar */
+#filter-bar {
+display: none;
+padding: 12px 24px;
+background: var(–surface);
+border-bottom: 1px solid var(–border);
+gap: 8px;
+flex-wrap: wrap;
+align-items: center;
+}
+#filter-bar.show { display: flex; }
+
+.filter-label {
+font-size: 10px;
+text-transform: uppercase;
+letter-spacing: .12em;
+color: var(–text-muted);
+margin-right: 4px;
+}
+
+.filter-chip {
+padding: 4px 12px;
+border-radius: 2px;
+border: 1px solid var(–border);
+background: transparent;
+font-family: ‘DM Mono’, monospace;
+font-size: 11px;
+color: var(–text-muted);
+cursor: pointer;
+transition: all .15s;
+}
+.filter-chip:hover, .filter-chip.active { border-color: var(–accent); color: var(–accent); background: rgba(0,229,160,.08); }
+.filter-chip[data-cat=“11”].active  { border-color:var(–cat11); color:var(–cat11); background:rgba(0,229,160,.08); }
+.filter-chip[data-cat=“12”].active  { border-color:var(–cat12); color:var(–cat12); background:rgba(0,119,255,.08); }
+.filter-chip[data-cat=“21”].active  { border-color:var(–cat21); color:var(–cat21); background:rgba(255,107,53,.08); }
+.filter-chip[data-cat=“22”].active  { border-color:var(–cat22); color:var(–cat22); background:rgba(196,77,255,.08); }
+
+/* Main layout */
+.main {
+display: flex;
+flex: 1;
+overflow: hidden;
+height: calc(100vh - 56px - 57px - 0px);
+}
+
+/* Records list */
+.records-panel {
+width: 360px;
+min-width: 280px;
+border-right: 1px solid var(–border);
+overflow-y: auto;
+padding: 16px;
+display: flex;
+flex-direction: column;
+gap: 8px;
+}
+
+.records-panel::-webkit-scrollbar { width: 4px; }
+.records-panel::-webkit-scrollbar-track { background: transparent; }
+.records-panel::-webkit-scrollbar-thumb { background: var(–border); border-radius: 2px; }
+
+.record-count {
+font-size: 10px;
+text-transform: uppercase;
+letter-spacing: .15em;
+color: var(–text-muted);
+padding: 0 4px 8px;
+border-bottom: 1px solid var(–border);
+margin-bottom: 4px;
+}
+
+.record-item {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 12px 14px;
+display: flex;
+align-items: flex-start;
+gap: 12px;
+animation: fadeIn .3s ease both;
+transition: border-color .15s;
+}
+.record-item:hover { border-color: var(–border); filter: brightness(1.05); }
+
+@keyframes fadeIn { from { opacity:0; transform:translateX(-8px); } to { opacity:1; transform:none; } }
+
+.record-cat {
+width: 36px; height: 36px;
+border-radius: 2px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘Syne’, sans-serif;
+font-weight: 800;
+font-size: 13px;
+flex-shrink: 0;
+}
+.cat-11 { background: rgba(0,229,160,.15); color: var(–cat11); }
+.cat-12 { background: rgba(0,119,255,.15); color: var(–cat12); }
+.cat-21 { background: rgba(255,107,53,.15); color: var(–cat21); }
+.cat-22 { background: rgba(196,77,255,.15); color: var(–cat22); }
+
+.record-info { flex: 1; min-width: 0; }
+
+.record-meta {
+display: flex;
+align-items: center;
+gap: 8px;
+margin-bottom: 4px;
+}
+
+.record-id {
+font-size: 11px;
+color: var(–text-muted);
+}
+
+.record-date {
+font-size: 10px;
+color: var(–text-muted);
+margin-left: auto;
+}
+
+.record-note {
+font-size: 12px;
+color: var(–text);
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.record-user {
+font-size: 10px;
+color: var(–text-muted);
+margin-top: 3px;
+}
+
+.empty-state {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 12px;
+height: 200px;
+color: var(–text-muted);
+font-size: 12px;
+text-align: center;
+}
+.empty-icon { font-size: 32px; opacity: .3; }
+
+/* Chart panel */
+.chart-panel {
+flex: 1;
+padding: 24px;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 24px;
+}
+
+.chart-title {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 13px;
+letter-spacing: .08em;
+text-transform: uppercase;
+color: var(–text-muted);
+margin-bottom: 16px;
+}
+
+.chart-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 20px 24px;
+}
+
+.chart-container {
+position: relative;
+height: 220px;
+}
+
+/* Stats row */
+.stats-row {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 12px;
+}
+
+.stat-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 16px;
+text-align: center;
+}
+
+.stat-num {
+font-family: ‘Syne’, sans-serif;
+font-weight: 800;
+font-size: 28px;
+line-height: 1;
+margin-bottom: 6px;
+}
+.stat-label {
+font-size: 10px;
+text-transform: uppercase;
+letter-spacing: .12em;
+color: var(–text-muted);
+}
+
+/* Modal */
+.modal-overlay {
+position: fixed; inset: 0;
+background: rgba(0,0,0,.7);
+backdrop-filter: blur(4px);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 200;
+opacity: 0;
+pointer-events: none;
+transition: opacity .2s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: all; }
+
+.modal {
+width: 440px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 32px;
+transform: translateY(16px);
+transition: transform .25s cubic-bezier(.16,1,.3,1);
+}
+.modal-overlay.show .modal { transform: translateY(0); }
+
+.modal-title {
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 18px;
+margin-bottom: 24px;
+}
+
+.modal-field { margin-bottom: 20px; }
+.modal-field label {
+display: block;
+font-size: 10px;
+letter-spacing: .15em;
+text-transform: uppercase;
+color: var(–text-muted);
+margin-bottom: 8px;
+}
+
+.cat-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 8px;
+}
+
+.cat-btn {
+padding: 12px;
+border-radius: 2px;
+border: 1px solid var(–border);
+background: transparent;
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 16px;
+cursor: pointer;
+transition: all .15s;
+color: var(–text-muted);
+}
+.cat-btn:hover { border-color: var(–text-muted); color: var(–text); }
+.cat-btn.selected[data-c=“11”] { background:rgba(0,229,160,.15); border-color:var(–cat11); color:var(–cat11); }
+.cat-btn.selected[data-c=“12”] { background:rgba(0,119,255,.15); border-color:var(–cat12); color:var(–cat12); }
+.cat-btn.selected[data-c=“21”] { background:rgba(255,107,53,.15); border-color:var(–cat21); color:var(–cat21); }
+.cat-btn.selected[data-c=“22”] { background:rgba(196,77,255,.15); border-color:var(–cat22); color:var(–cat22); }
+
+.modal-field textarea {
+width: 100%;
+background: var(–bg);
+border: 1px solid var(–border);
+border-radius: 2px;
+padding: 12px 14px;
+font-family: ‘DM Mono’, monospace;
+font-size: 13px;
+color: var(–text);
+outline: none;
+resize: vertical;
+min-height: 80px;
+transition: border-color .2s;
+}
+.modal-field textarea:focus { border-color: var(–accent2); }
+
+.modal-actions {
+display: flex;
+gap: 10px;
+margin-top: 8px;
+}
+
+.btn-save {
+flex: 1;
+padding: 12px;
+background: var(–accent);
+color: #0a0c10;
+border: none;
+border-radius: 2px;
+font-family: ‘Syne’, sans-serif;
+font-weight: 700;
+font-size: 13px;
+letter-spacing: .06em;
+cursor: pointer;
+transition: opacity .2s;
+}
+.btn-save:hover { opacity: .85; }
+
+.btn-cancel {
+padding: 12px 20px;
+background: transparent;
+color: var(–text-muted);
+border: 1px solid var(–border);
+border-radius: 2px;
+font-family: ‘DM Mono’, monospace;
+font-size: 12px;
+cursor: pointer;
+transition: all .2s;
+}
+.btn-cancel:hover { border-color: var(–accent3); color: var(–accent3); }
+
+.toast {
+position: fixed;
+bottom: 24px; right: 24px;
+padding: 12px 20px;
+background: var(–surface2);
+border: 1px solid var(–accent);
+border-radius: 2px;
+font-size: 12px;
+color: var(–accent);
+z-index: 300;
+transform: translateY(16px);
+opacity: 0;
+transition: all .3s;
+pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+
+@media (max-width: 700px) {
+.main { flex-direction: column; height: auto; }
+.records-panel { width: 100%; border-right: none; border-bottom: 1px solid var(–border); max-height: 320px; }
+.stats-row { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+
+<div id="login-screen">
+  <div class="login-bg"></div>
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <div class="login-logo">Sistema de registros</div>
+    <div class="login-title">Bienvenido de vuelta</div>
+    <div class="login-sub">Ingresa tus credenciales para continuar</div>
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" id="inp-user" placeholder="usuario" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="inp-pass" placeholder="••••••••••••">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Iniciar sesión</button>
+    <div class="login-error" id="login-error">Usuario o contraseña incorrectos</div>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+
+<div id="app-screen">
+
+  <!-- Topbar -->
+
+  <div class="topbar">
+    <div class="topbar-logo">▣ SisReg</div>
+    <div class="topbar-title">11 &nbsp;·&nbsp; 12 &nbsp;·&nbsp; 21 &nbsp;·&nbsp; 22</div>
+    <div class="topbar-user">
+      <span id="user-display"></span>
+      <span class="badge-admin">Admin</span>
+      <button class="logout-btn" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <!-- Action bar -->
+
+  <div class="actionbar">
+    <div class="search-wrap">
+      <span class="icon">⌕</span>
+      <input type="text" id="search-input" placeholder="Buscar registros..." oninput="renderRecords()">
+    </div>
+    <button class="btn" onclick="toggleFilters()">
+      <span>⊟</span> Filtros
+    </button>
+    <button class="btn btn-add" onclick="openModal()">
+      <span>＋</span> Add
+    </button>
+  </div>
+
+  <!-- Filter bar -->
+
+  <div id="filter-bar">
+    <span class="filter-label">Categoría:</span>
+    <button class="filter-chip active" data-cat="all" onclick="setFilter('all', this)">Todas</button>
+    <button class="filter-chip" data-cat="11" onclick="setFilter('11', this)">11</button>
+    <button class="filter-chip" data-cat="12" onclick="setFilter('12', this)">12</button>
+    <button class="filter-chip" data-cat="21" onclick="setFilter('21', this)">21</button>
+    <button class="filter-chip" data-cat="22" onclick="setFilter('22', this)">22</button>
+  </div>
+
+  <!-- Main -->
+
+  <div class="main">
+
+```
+<!-- Records -->
+<div class="records-panel" id="records-panel">
+  <div class="record-count" id="record-count">0 registros</div>
+</div>
+
+<!-- Charts -->
+<div class="chart-panel">
+
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="stat-num" id="s11" style="color:var(--cat11)">0</div><div class="stat-label">Cat. 11</div></div>
+    <div class="stat-card"><div class="stat-num" id="s12" style="color:var(--cat12)">0</div><div class="stat-label">Cat. 12</div></div>
+    <div class="stat-card"><div class="stat-num" id="s21" style="color:var(--cat21)">0</div><div class="stat-label">Cat. 21</div></div>
+    <div class="stat-card"><div class="stat-num" id="s22" style="color:var(--cat22)">0</div><div class="stat-label">Cat. 22</div></div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Distribución por categoría</div>
+    <div class="chart-container">
+      <canvas id="chart-bar"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Proporción</div>
+    <div class="chart-container" style="height:200px">
+      <canvas id="chart-doughnut"></canvas>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ── ADD MODAL ── -->
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">Nuevo registro</div>
+    <div class="modal-field">
+      <label>Categoría <span style="color:var(--accent3)">*</span></label>
+      <div class="cat-grid">
+        <button class="cat-btn" data-c="11" onclick="selectCat('11', this)">11</button>
+        <button class="cat-btn" data-c="12" onclick="selectCat('12', this)">12</button>
+        <button class="cat-btn" data-c="21" onclick="selectCat('21', this)">21</button>
+        <button class="cat-btn" data-c="22" onclick="selectCat('22', this)">22</button>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Notas <span style="color:var(--text-muted)">(opcional)</span></label>
+      <textarea id="note-input" placeholder="Escribe una nota..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" onclick="saveRecord()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+
+<div class="toast" id="toast">✓ Registro guardado</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<script>
+// ── AUTH ──
+const USERS = {
+  'Mag.JesusAlberto': { pass: 'mounteverest67', label: 'Mag.JesusAlberto' },
+  'iker':             { pass: 'admin',          label: 'iker' }
+};
+
+let currentUser = null;
+let activeFilter = 'all';
+let selectedCat = null;
+let chartBar = null;
+let chartDoughnut = null;
+
+const STORAGE_KEY = 'registros_v1';
+
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveRecords(arr) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+}
+
+function doLogin() {
+  const u = document.getElementById('inp-user').value.trim();
+  const p = document.getElementById('inp-pass').value;
+  const err = document.getElementById('login-error');
+
+  if (USERS[u] && USERS[u].pass === p) {
+    err.style.display = 'none';
+    currentUser = USERS[u].label;
+    document.getElementById('user-display').textContent = currentUser;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'flex';
+    initCharts();
+    renderRecords();
+  } else {
+    err.style.display = 'block';
+    err.style.animation = 'none';
+    requestAnimationFrame(() => err.style.animation = '');
+  }
+}
+
+document.getElementById('inp-pass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('inp-user').value = '';
+  document.getElementById('inp-pass').value = '';
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  destroyCharts();
+}
+
+// ── FILTER ──
+function toggleFilters() {
+  document.getElementById('filter-bar').classList.toggle('show');
+}
+
+function setFilter(cat, el) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderRecords();
+}
+
+// ── MODAL ──
+function openModal() {
+  selectedCat = null;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('note-input').value = '';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+
+function selectCat(cat, el) {
+  selectedCat = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveRecord() {
+  if (!selectedCat) {
+    alert('Por favor selecciona una categoría.');
+    return;
+  }
+  const note = document.getElementById('note-input').value.trim();
+  const records = getRecords();
+  const id = Date.now();
+  records.push({
+    id,
+    cat: selectedCat,
+    note,
+    user: currentUser,
+    date: new Date().toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' })
+  });
+  saveRecords(records);
+  closeModal();
+  renderRecords();
+  showToast('Registro guardado');
+}
+
+// ── RECORDS ──
+function renderRecords() {
+  const records = getRecords();
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const panel = document.getElementById('records-panel');
+
+  let filtered = records.filter(r => {
+    const matchCat = activeFilter === 'all' || r.cat === activeFilter;
+    const matchSearch = !search ||
+      r.cat.includes(search) ||
+      (r.note && r.note.toLowerCase().includes(search)) ||
+      r.user.toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  });
+
+  // Count
+  document.getElementById('record-count').textContent =
+    `${filtered.length} registro${filtered.length !== 1 ? 's' : ''}`;
+
+  // Clear existing items (keep count div)
+  const existing = panel.querySelectorAll('.record-item');
+  existing.forEach(e => e.remove());
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.innerHTML = `<div class="empty-icon">◻</div><div>Sin registros</div>`;
+    panel.appendChild(empty);
+  } else {
+    filtered.slice().reverse().forEach(r => {
+      const el = document.createElement('div');
+      el.className = 'record-item';
+      el.innerHTML = `
+        <div class="record-cat cat-${r.cat}">${r.cat}</div>
+        <div class="record-info">
+          <div class="record-meta">
+            <span class="record-id">#${String(r.id).slice(-5)}</span>
+            <span class="record-date">${r.date}</span>
+          </div>
+          ${r.note ? `<div class="record-note">${escHtml(r.note)}</div>` : '<div class="record-note" style="color:var(--text-muted);font-style:italic">Sin nota</div>'}
+          <div class="record-user">Por: ${r.user}</div>
+        </div>
+      `;
+      panel.appendChild(el);
+    });
+  }
+
+  updateCharts(records);
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── CHARTS ──
+function getCounts(records) {
+  const c = { '11': 0, '12': 0, '21': 0, '22': 0 };
+  records.forEach(r => { if (c[r.cat] !== undefined) c[r.cat]++; });
+  return c;
+}
+
+function initCharts() {
+  const cats = ['11','12','21','22'];
+  const colors = ['#00e5a0','#0077ff','#ff6b35','#c44dff'];
+  const bgColors = ['rgba(0,229,160,.18)','rgba(0,119,255,.18)','rgba(255,107,53,.18)','rgba(196,77,255,.18)'];
+
+  const ctxBar = document.getElementById('chart-bar').getContext('2d');
+  chartBar = new Chart(ctxBar, {
+    type: 'bar',
+    data: {
+      labels: cats,
+      datasets: [{
+        label: 'Registros',
+        data: [0,0,0,0],
+        backgroundColor: bgColors,
+        borderColor: colors,
+        borderWidth: 2,
+        borderRadius: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#5a6070', font: { family: 'DM Mono', size: 12 } } },
+        y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#5a6070', font: { family: 'DM Mono', size: 11 }, stepSize: 1 }, beginAtZero: true }
+      }
+    }
+  });
+
+  const ctxD = document.getElementById('chart-doughnut').getContext('2d');
+  chartDoughnut = new Chart(ctxD, {
+    type: 'doughnut',
+    data: {
+      labels: cats,
+      datasets: [{
+        data: [1,1,1,1],
+        backgroundColor: bgColors,
+        borderColor: colors,
+        borderWidth: 2,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: { color: '#5a6070', font: { family: 'DM Mono', size: 12 }, padding: 16, boxWidth: 12 }
+        }
+      }
+    }
+  });
+}
+
+function destroyCharts() {
+  if (chartBar) { chartBar.destroy(); chartBar = null; }
+  if (chartDoughnut) { chartDoughnut.destroy(); chartDoughnut = null; }
+}
+
+function updateCharts(records) {
+  const c = getCounts(records);
+  const vals = [c['11'], c['12'], c['21'], c['22']];
+
+  document.getElementById('s11').textContent = c['11'];
+  document.getElementById('s12').textContent = c['12'];
+  document.getElementById('s21').textContent = c['21'];
+  document.getElementById('s22').textContent = c['22'];
+
+  if (chartBar) {
+    chartBar.data.datasets[0].data = vals;
+    chartBar.update();
+  }
+  if (chartDoughnut) {
+    const total = vals.reduce((a,b) => a+b, 0);
+    chartDoughnut.data.datasets[0].data = total > 0 ? vals : [1,1,1,1];
+    chartDoughnut.update();
+  }
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+
+</body>
+</html>
